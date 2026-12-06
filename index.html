@@ -25,7 +25,7 @@ h1.titolo{display:flex;align-items:baseline;gap:10px}
 #bTema{margin-left:auto;align-self:center;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:#A99BD0;border:1px solid #A99BD0;color:#1E1830;display:flex;align-items:center;justify-content:center}
 html[data-tema="chiaro"] #bTema{background:#000;border-color:#000;color:#F0ECF7}
 #bTema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#versione{font-size:12px;font-weight:400;color:var(--versione)}
+#versione{font-size:12px;font-weight:400;color:var(--versione);margin-left:-4px}
 button{display:block;width:100%;min-height:82px;margin:0 0 12px;padding:10px 12px;background:var(--tasto);color:var(--testo);border:1px solid var(--bordoTasto);border-radius:14px;font:inherit;font-size:22px;font-weight:700;text-align:center}
 button:active{background:var(--tastoPremuto)}
 button:disabled{opacity:.5}
@@ -48,7 +48,7 @@ body.chiede #principale{display:none}
 </style>
 </head>
 <body>
-<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<button id="bTema" type="button" aria-label="Cambia tema"></button><span id="versione" aria-hidden="true">v8</span></h1>
+<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<span id="versione" aria-hidden="true">v9</span><button id="bTema" type="button" aria-label="Cambia tema"></button></h1>
 
 <div id="domanda" role="alertdialog" aria-labelledby="testoDomanda">
   <p id="testoDomanda"></p>
@@ -317,6 +317,16 @@ function bloccaScorrimento(){
   else document.body.style.overflow = '';
 }
 window.addEventListener('resize', bloccaScorrimento);
+
+/* ---------- trascina in giù dall'alto per aggiornare la pagina ---------- */
+let inizioY = null;
+document.addEventListener('touchstart', e => { inizioY = (window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (inizioY === null) return;
+  const dy = e.changedTouches[0].clientY - inizioY;
+  inizioY = null;
+  if (dy > 120 && !registratore) location.reload();
+}, { passive: true });
 $('bMessaggio').onclick = registra;
 $('bDove').onclick = vai;
 mostra();
