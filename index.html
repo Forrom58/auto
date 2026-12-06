@@ -1,33 +1,41 @@
 <!doctype html>
-<html lang="it" style="background:#000">
+<html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('auto_tema');}catch(e){}
+if(t!=='chiaro'&&t!=='scuro')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'chiaro':'scuro';
+document.documentElement.setAttribute('data-tema',t);})();
+</script>
 <title>Auto</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-html,body{background:#000;color:var(--testo);margin:0}
-:root{--testo:#D6CEE6;--accento:#A99BD0;--bordo:#3A2F5B;--primario:#3A2F5B;--scuro:#15121F}
+:root,html[data-tema="scuro"]{--sfondo:#000;--testo:#D6CEE6;--accento:#A99BD0;--tasto:#3A2F5B;--tastoPremuto:#2C2346;--bordoTasto:#5A4C86;--riquadro:#15121F;--bordo:#3A2F5B;--tenue:#9A91B2;--versione:#7E7596}
+html[data-tema="chiaro"]{--sfondo:#FFFFFF;--testo:#1E1830;--accento:#4A3C7A;--tasto:#CFC4EA;--tastoPremuto:#B9ABE0;--bordoTasto:#8E7FC0;--riquadro:#F3F0F9;--bordo:#C4B8E0;--tenue:#4F4766;--versione:#6B6385}
+html,body{background:var(--sfondo);color:var(--testo);margin:0}
 body{font-family:system-ui,Roboto,Arial,sans-serif;font-size:17px;line-height:1.3;padding:8px 12px}
 h1{font-size:22px;color:var(--accento);margin:4px 0 14px}
 h1.titolo{display:flex;align-items:baseline;gap:10px}
 .logo{width:34px;height:30px;flex:none;align-self:baseline;position:relative;top:2px}
-#versione{margin-left:auto;font-size:12px;font-weight:400;color:#7E7596}
-button{display:block;width:100%;min-height:96px;margin:0 0 14px;padding:10px 12px;background:var(--primario);color:var(--testo);border:1px solid #5A4C86;border-radius:14px;font:inherit;font-size:22px;font-weight:700;text-align:center}
-button:active{background:#2C2346}
+#bTema{margin-left:auto;align-self:center;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:var(--riquadro);border:1px solid var(--bordo);color:var(--accento);display:flex;align-items:center;justify-content:center}
+#bTema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#versione{font-size:12px;font-weight:400;color:var(--versione)}
+button{display:block;width:100%;min-height:96px;margin:0 0 14px;padding:10px 12px;background:var(--tasto);color:var(--testo);border:1px solid var(--bordoTasto);border-radius:14px;font:inherit;font-size:22px;font-weight:700;text-align:center}
+button:active{background:var(--tastoPremuto)}
 button:disabled{opacity:.5}
 button:focus-visible{outline:3px solid var(--testo);outline-offset:2px}
-#info{background:var(--scuro);border:1px solid var(--bordo);border-radius:12px;padding:12px;min-height:60px;color:var(--testo)}
+#info{background:var(--riquadro);border:1px solid var(--bordo);border-radius:12px;padding:12px;min-height:60px;color:var(--testo)}
 #info b{color:var(--accento);font-weight:600}
-#stato{margin-top:10px;color:#9A91B2;font-size:15px;min-height:20px}
+#stato{margin-top:10px;color:var(--tenue);font-size:15px;min-height:20px}
 </style>
 </head>
 <body>
-<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<span id="versione" aria-hidden="true">v1</span></h1>
+<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<button id="bTema" type="button" aria-label="Cambia tema"></button><span id="versione" aria-hidden="true">v2</span></h1>
 
 <button id="bQui">La macchina è qui</button>
 <button id="bDove">Dov'è la macchina</button>
@@ -126,6 +134,27 @@ function vai(){
     }, 1500);
   });
 }
+
+/* ---------- tema chiaro / scuro ---------- */
+const SOLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+const LUNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function applicaTema(t){
+  document.documentElement.setAttribute('data-tema', t);
+  // il tasto mostra il tema a cui si passa
+  $('bTema').innerHTML = t === 'scuro' ? SOLE : LUNA;
+  $('bTema').setAttribute('aria-label', t === 'scuro' ? 'Passa al tema chiaro' : 'Passa al tema scuro');
+}
+function temaSalvato(){ try { const t = localStorage.getItem('auto_tema'); return (t === 'chiaro' || t === 'scuro') ? t : null; } catch(e){ return null; } }
+const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+function temaTelefono(){ return mq && mq.matches ? 'chiaro' : 'scuro'; }
+applicaTema(temaSalvato() || temaTelefono());
+if (mq && mq.addEventListener) mq.addEventListener('change', () => { if (!temaSalvato()) applicaTema(temaTelefono()); });
+$('bTema').onclick = () => {
+  const nuovo = document.documentElement.getAttribute('data-tema') === 'scuro' ? 'chiaro' : 'scuro';
+  try { localStorage.setItem('auto_tema', nuovo); } catch(e){}
+  applicaTema(nuovo);
+  parla(nuovo === 'chiaro' ? 'Tema chiaro.' : 'Tema scuro.');
+};
 
 $('bQui').onclick = salva;
 $('bDove').onclick = vai;
