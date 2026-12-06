@@ -22,7 +22,8 @@ body{font-family:system-ui,Roboto,Arial,sans-serif;font-size:17px;line-height:1.
 h1{font-size:22px;color:var(--accento);margin:4px 0 14px}
 h1.titolo{display:flex;align-items:baseline;gap:10px}
 .logo{width:34px;height:30px;flex:none;align-self:baseline;position:relative;top:2px}
-#bTema{margin-left:auto;align-self:center;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:var(--riquadro);border:1px solid var(--bordo);color:var(--accento);display:flex;align-items:center;justify-content:center}
+#bTema{margin-left:auto;align-self:center;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:#F0ECF7;border:1px solid #F0ECF7;color:#1E1830;display:flex;align-items:center;justify-content:center}
+html[data-tema="chiaro"] #bTema{background:#000;border-color:#000;color:#F0ECF7}
 #bTema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #versione{font-size:12px;font-weight:400;color:var(--versione)}
 button{display:block;width:100%;min-height:82px;margin:0 0 12px;padding:10px 12px;background:var(--tasto);color:var(--testo);border:1px solid var(--bordoTasto);border-radius:14px;font:inherit;font-size:22px;font-weight:700;text-align:center}
@@ -33,7 +34,8 @@ button:focus-visible{outline:3px solid var(--testo);outline-offset:2px}
 #info b{color:var(--accento);font-weight:600}
 body{min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column}
 #principale{flex:1;display:flex;flex-direction:column}
-#bCancella{min-height:44px;font-size:16px;font-weight:600;background:var(--riquadro);border-color:var(--bordo);color:var(--tenue);margin:24px 0 4px;margin-top:auto}
+#bCancella{min-height:44px;font-size:16px;font-weight:600;background:var(--riquadro);border-color:var(--bordo);color:var(--tenue);margin:24px 0 0;margin-top:auto}
+body{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #info{margin-bottom:24px}
 #bMessaggio.registra{background:#6A2E3E;border-color:#8E4A5C;color:#F0DCE2}
 html[data-tema="chiaro"] #bMessaggio.registra{background:#E8C4CE;border-color:#A8606F;color:#3A1520}
@@ -45,7 +47,7 @@ body.chiede #principale{display:none}
 </style>
 </head>
 <body>
-<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<button id="bTema" type="button" aria-label="Cambia tema"></button><span id="versione" aria-hidden="true">v4</span></h1>
+<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<button id="bTema" type="button" aria-label="Cambia tema"></button><span id="versione" aria-hidden="true">v5</span></h1>
 
 <div id="domanda" role="alertdialog" aria-labelledby="testoDomanda">
   <p id="testoDomanda"></p>
