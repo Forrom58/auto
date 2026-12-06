@@ -153,7 +153,6 @@ $('bTema').onclick = () => {
   const nuovo = document.documentElement.getAttribute('data-tema') === 'scuro' ? 'chiaro' : 'scuro';
   try { localStorage.setItem('auto_tema', nuovo); } catch(e){}
   applicaTema(nuovo);
-  parla(nuovo === 'chiaro' ? 'Tema chiaro.' : 'Tema scuro.');
 };
 
 $('bQui').onclick = salva;

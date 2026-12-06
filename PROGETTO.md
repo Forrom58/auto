@@ -6,7 +6,7 @@ Versione: **v2** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro. PWA pe
 - **La macchina è qui**: legge il GPS per massimo 15 secondi (si ferma prima se la precisione arriva a 12 m), salva la posizione nel telefono (localStorage, chiave `auto_posizione`) e dice a voce via, numero civico e precisione.
 - **Dov'è la macchina**: dice la via salvata e apre **Google Maps** in navigazione **a piedi** con guida vocale (`google.navigation:q=lat,lon&mode=w`); se non si apre, dopo 1,5 s usa l'indirizzo web `https://www.google.com/maps/dir/?api=1&destination=…&travelmode=walking&dir_action=navigate`.
 - Riquadro sotto i tasti: via, giorno/ora del salvataggio e precisione.
-- **Tema chiaro / scuro**: all'avvio segue il tema del telefono; il tastino tondo in alto (sole = passa al chiaro, luna = passa allo scuro) cambia tema e lo ricorda su quel telefono (localStorage, chiave `auto_tema`). Ogni telefono ha la sua scelta.
+- **Tema chiaro / scuro**: all'avvio segue il tema del telefono; il tastino tondo in alto (sole = passa al chiaro, luna = passa allo scuro) cambia tema e lo ricorda su quel telefono (localStorage, chiave `auto_tema`). Ogni telefono ha la sua scelta. Il cambio tema è silenzioso.
 
 ## Dettagli
 - Nome della via: servizio gratuito OpenStreetMap Nominatim (serve internet; senza rete la posizione si salva lo stesso, senza nome della via).
