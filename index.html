@@ -123,6 +123,14 @@ function salva(){
 function vai(){
   const p = leggi();
   if (!p){ parla('Nessuna posizione salvata.'); return; }
+  const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (iPhone){
+    // iPhone: Mappe di Apple, percorso a piedi (poi si preme "Vai")
+    parla('La macchina è in ' + testoVia(p) + '. Apro Mappe.', () => {
+      location.href = 'https://maps.apple.com/?daddr=' + p.lat + ',' + p.lon + '&dirflg=w';
+    });
+    return;
+  }
   parla('La macchina è in ' + testoVia(p) + '. Apro Google Maps.', () => {
     const dest = p.lat + ',' + p.lon;
     // navigazione a piedi con voce, direttamente nell'app Google Maps
