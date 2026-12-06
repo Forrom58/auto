@@ -1,13 +1,19 @@
 # Auto – ritrovare la macchina parcheggiata
 
-Versione: **v2** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro. PWA per Android (Realme) e iPhone, per ipovedenti. Ogni telefono salva la propria posizione (non è condivisa).
+Versione: **v3** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro e Mappe di Apple su iPhone; v3: messaggio vocale e avvisi per cancellare il parcheggio. PWA per Android (Realme) e iPhone, per ipovedenti. Ogni telefono salva la propria posizione (non è condivisa).
 
 ## Cosa fa
-- **La macchina è qui**: legge il GPS per massimo 15 secondi (si ferma prima se la precisione arriva a 12 m), salva la posizione nel telefono (localStorage, chiave `auto_posizione`) e dice a voce via, numero civico e precisione.
-- **Dov'è la macchina**: dice la via salvata e apre **Google Maps** in navigazione **a piedi** con guida vocale (`google.navigation:q=lat,lon&mode=w`); se non si apre, dopo 1,5 s usa l'indirizzo web `https://www.google.com/maps/dir/?api=1&destination=…&travelmode=walking&dir_action=navigate`.
-- **Su iPhone** (riconosciuto automaticamente) apre invece **Mappe di Apple** con percorso a piedi (`https://maps.apple.com/?daddr=lat,lon&dirflg=w`); per partire con la guida vocale si preme "Vai". Waze scartato: non ha la navigazione a piedi. Su iPhone l'app si installa da Safari → Condividi → Aggiungi alla schermata Home.
-- Riquadro sotto i tasti: via, giorno/ora del salvataggio e precisione.
-- **Tema chiaro / scuro**: all'avvio segue il tema del telefono; il tastino tondo in alto (sole = passa al chiaro, luna = passa allo scuro) cambia tema e lo ricorda su quel telefono (localStorage, chiave `auto_tema`). Ogni telefono ha la sua scelta. Il cambio tema è silenzioso.
+- **La macchina è qui**: legge il GPS per massimo 15 secondi (si ferma prima se la precisione arriva a 12 m), salva la posizione (localStorage, chiave `auto_posizione`) e dice a voce via, numero civico e precisione. Se il GPS non risponde (es. parcheggio coperto) dice "GPS non disponibile. Lascia un messaggio" e avvia la registrazione.
+- **Lascia un messaggio**: registra un messaggio vocale (es. "piano settimo, colonna C4"), anche senza GPS e senza internet. Bip, si parla, si ripreme il tasto (che diventa "Fine messaggio", rossiccio) per finire; massimo 1 minuto. Salvato in localStorage (chiave `auto_messaggio`, audio in dataURL). Un nuovo messaggio sostituisce il vecchio.
+- **Dov'è la macchina**: se c'è un messaggio lo fa ascoltare; poi, se c'è la posizione, dice la via e apre la mappa a piedi:
+  - Android: **Google Maps** con guida vocale (`google.navigation:q=lat,lon&mode=w`); se non si apre, dopo 1,5 s `https://www.google.com/maps/dir/?api=1&destination=…&travelmode=walking&dir_action=navigate`.
+  - **iPhone** (riconosciuto automaticamente): **Mappe di Apple** a piedi (`https://maps.apple.com/?daddr=lat,lon&dirflg=w`); per partire si preme "Vai". Waze scartato: non ha la navigazione a piedi. Su iPhone si installa da Safari → Condividi → Aggiungi alla schermata Home.
+- **Parcheggio** = posizione + messaggio insieme, finché non si cancella. Niente cancellazione automatica, sempre con domanda Sì/No:
+  - al ritorno nell'app dopo la mappa: "Hai ritrovato la macchina? Cancello il parcheggio?" (chiave `auto_chiedi`; nel caso solo messaggio la domanda arriva alla successiva apertura);
+  - all'apertura, se il parcheggio ha più di 12 ore: "C'è un parcheggio salvato ieri alle… Lo cancello?";
+  - tasto piccolo **Cancella parcheggio** in fondo (con conferma).
+- Riquadro sotto i tasti: posizione (via, ora, precisione) e messaggio (sì/no, ora).
+- **Tema chiaro / scuro**: all'avvio segue il tema del telefono; il tastino tondo in alto (sole = passa al chiaro, luna = passa allo scuro) cambia tema e lo ricorda su quel telefono (chiave `auto_tema`). Il cambio tema è silenzioso.
 
 ## Dettagli
 - Nome della via: servizio gratuito OpenStreetMap Nominatim (serve internet; senza rete la posizione si salva lo stesso, senza nome della via).
@@ -15,7 +21,7 @@ Versione: **v2** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro. PWA pe
 - Una sola posizione salvata: un nuovo salvataggio sostituisce il precedente.
 - Colori tema scuro: sfondo nero, tasti viola scuro #3A2F5B, testo #D6CEE6.
 - Colori tema chiaro: sfondo bianco, tasti viola chiaro #CFC4EA, testo #1E1830.
-- Versione visibile in alto a destra (`v2`): aggiornarla in index.html insieme a `CACHE` in sw.js.
+- Versione visibile in alto a destra (`v3`): aggiornarla in index.html insieme a `CACHE` in sw.js.
 
 ## Icona
 Standard comune (vedi C:\Appoggio-Claude\ICONE\ICONE-DELLE-MIE-APP.md): scritta **AUTO**, sfondo #3A2F5B, fascia #C4B8E0, scritta #251C40, disegno (macchina con segnaposto, linee 18 px) #E4DCF2. Sorgente: `C:\Appoggio-Claude\ICONE\auto_disegno.svg` (+ `auto-512.png`), generata con lo script del file ICONE-DELLE-MIE-APP.md. Maskable al 90%.
@@ -28,4 +34,6 @@ Si caricano tutti su GitHub (repository suggerito: `forrom58/auto`, GitHub Pages
 
 ## Limiti noti
 - GPS in città: errore 5–20 m, di più tra palazzi alti.
-- Il permesso di posizione va concesso alla prima pressione.
+- Il permesso di posizione e quello del microfono vanno concessi alla prima pressione.
+- Al chiuso il GPS non funziona: si usa il messaggio vocale.
+- La domanda all'apertura può comparire senza voce: alcuni telefoni non lasciano parlare l'app finché non si tocca lo schermo.
