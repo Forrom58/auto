@@ -34,6 +34,7 @@ button:focus-visible{outline:3px solid var(--testo);outline-offset:2px}
 #info b{color:var(--accento);font-weight:600}
 body{min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column}
 #principale{flex:1;display:flex;flex-direction:column}
+button .riga2{display:block;font-size:16px;font-weight:400;margin-top:4px;opacity:.85}
 #bCancella{min-height:44px;font-size:16px;font-weight:600;background:var(--riquadro);border-color:var(--bordo);color:var(--tenue);margin:24px 0 0;margin-top:auto}
 body{padding-bottom:calc(28px + max(48px, env(safe-area-inset-bottom)))}
 #info{margin-bottom:24px}
@@ -47,7 +48,7 @@ body.chiede #principale{display:none}
 </style>
 </head>
 <body>
-<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<button id="bTema" type="button" aria-label="Cambia tema"></button><span id="versione" aria-hidden="true">v7</span></h1>
+<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<button id="bTema" type="button" aria-label="Cambia tema"></button><span id="versione" aria-hidden="true">v8</span></h1>
 
 <div id="domanda" role="alertdialog" aria-labelledby="testoDomanda">
   <p id="testoDomanda"></p>
@@ -55,8 +56,8 @@ body.chiede #principale{display:none}
 </div>
 
 <div id="principale">
-<button id="bQui">La macchina è qui</button>
-<button id="bMessaggio">Lascia un messaggio</button>
+<button id="bQui">Parcheggio all'aperto<span class="riga2">salva la posizione</span></button>
+<button id="bMessaggio">Parcheggio al chiuso<span class="riga2">lascia un messaggio</span></button>
 <button id="bDove">Dov'è la macchina</button>
 
 <div id="info" style="display:none"></div>
@@ -123,17 +124,17 @@ function piuRecente(){
 }
 
 /* ---------- domanda Sì / No ---------- */
-let rispostaSi = null;
-function chiedi(testo, seSi){
-  rispostaSi = seSi;
+let rispostaSi = null, rispostaNo = null;
+function chiedi(testo, seSi, seNo){
+  rispostaSi = seSi; rispostaNo = seNo || null;
   $('testoDomanda').textContent = testo;
   document.body.classList.add('chiede');
   parla(testo);
   $('bSi').focus();
 }
-function chiudiDomanda(){ document.body.classList.remove('chiede'); rispostaSi = null; }
+function chiudiDomanda(){ document.body.classList.remove('chiede'); rispostaSi = null; rispostaNo = null; }
 $('bSi').onclick = () => { const f = rispostaSi; chiudiDomanda(); if (f) f(); };
-$('bNo').onclick = () => { chiudiDomanda(); parla('Va bene, lo tengo.'); };
+$('bNo').onclick = () => { const f = rispostaNo; chiudiDomanda(); if (f) f(); else parla('Va bene, lo tengo.'); };
 function chiediCancellazione(testo){
   chiedi(testo, () => { cancellaTutto(); parla('Parcheggio cancellato.'); });
 }
@@ -166,7 +167,8 @@ function salva(){
     scrivi(CHIAVE, p); mostra();
     const v = await cercaVia(p.lat, p.lon);
     if (v){ p.via = v; scrivi(CHIAVE, p); mostra(); }
-    parla('Posizione salvata. ' + (v ? 'Sei vicino a ' + v + '. ' : '') + 'Precisione circa ' + Math.round(p.acc) + ' metri.');
+    parla('Posizione salvata. ' + (v ? 'Sei vicino a ' + v + '. ' : '') + 'Precisione circa ' + Math.round(p.acc) + ' metri.', () =>
+      chiedi('Vuoi aggiungere un messaggio?', () => registra(), () => parla('Va bene.')));
   };
   id = navigator.geolocation.watchPosition(pos => {
     if (!migliore || pos.coords.accuracy < migliore.coords.accuracy) migliore = pos;
@@ -192,7 +194,7 @@ async function registra(){
     registratore.onstop = salvaMessaggio;
     bip();
     setTimeout(() => { if (registratore) registratore.start(); }, 300);
-    $('bMessaggio').textContent = 'Fine messaggio';
+    $('bMessaggio').innerHTML = 'Fine messaggio<span class="riga2">premi quando hai finito</span>';
     $('bMessaggio').classList.add('registra');
     limite = setTimeout(fermaRegistrazione, 60000); // massimo 1 minuto
   });
@@ -206,7 +208,7 @@ function salvaMessaggio(){
   const tipo = registratore ? registratore.mimeType : '';
   registratore = null;
   if (flusso){ flusso.getTracks().forEach(t => t.stop()); flusso = null; }
-  $('bMessaggio').textContent = 'Lascia un messaggio';
+  $('bMessaggio').innerHTML = 'Parcheggio al chiuso<span class="riga2">lascia un messaggio</span>';
   $('bMessaggio').classList.remove('registra');
   if (!pezzi.length){ parla('Messaggio vuoto, non salvato.'); return; }
   const blob = new Blob(pezzi, { type: tipo || 'audio/webm' });
