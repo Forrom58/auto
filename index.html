@@ -47,7 +47,7 @@ body.chiede #principale{display:none}
 </style>
 </head>
 <body>
-<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<button id="bTema" type="button" aria-label="Cambia tema"></button><span id="versione" aria-hidden="true">v6</span></h1>
+<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<button id="bTema" type="button" aria-label="Cambia tema"></button><span id="versione" aria-hidden="true">v7</span></h1>
 
 <div id="domanda" role="alertdialog" aria-labelledby="testoDomanda">
   <p id="testoDomanda"></p>
@@ -108,13 +108,14 @@ function quando(t){
 function testoVia(p){ return p.via ? p.via : 'via non conosciuta'; }
 function mostra(){
   const p = leggi(CHIAVE), m = leggi(CHIAVE_MSG);
-  if (!p && !m){ $('info').style.display = 'none'; $('info').innerHTML = ''; return; }
+  if (!p && !m){ $('info').style.display = 'none'; $('info').innerHTML = ''; if (typeof bloccaScorrimento === 'function') setTimeout(bloccaScorrimento, 0); return; }
   $('info').style.display = '';
   let h = '';
   if (p) h += '<b>Posizione:</b> ' + testoVia(p) + '<br>Salvata ' + quando(p.t) + ', precisione circa ' + Math.round(p.acc) + ' metri';
   else h += '<b>Posizione:</b> nessuna';
   h += '<br><b>Messaggio:</b> ' + (m ? 'registrato ' + quando(m.t) : 'nessuno');
   $('info').innerHTML = h;
+  if (typeof bloccaScorrimento === 'function') setTimeout(bloccaScorrimento, 0);
 }
 function piuRecente(){
   const p = leggi(CHIAVE), m = leggi(CHIAVE_MSG);
@@ -301,10 +302,24 @@ $('bTema').onclick = () => {
 };
 
 $('bQui').onclick = salva;
+
+/* ---------- niente scorrimento ---------- */
+// Sul Realme la pagina è alta quanto lo schermo intero (barra dei tasti compresa):
+// lo spazio in basso serve a non coprire "Cancella parcheggio", ma fa scorrere la pagina.
+// Se l'eccesso è piccolo (non c'è contenuto nascosto) blocco lo scorrimento.
+function bloccaScorrimento(){
+  const r = document.documentElement;
+  r.style.overflow = '';
+  const extra = r.scrollHeight - window.innerHeight;
+  if (extra <= 90){ r.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; window.scrollTo(0, 0); }
+  else document.body.style.overflow = '';
+}
+window.addEventListener('resize', bloccaScorrimento);
 $('bMessaggio').onclick = registra;
 $('bDove').onclick = vai;
 mostra();
 controlloAvvio();
+bloccaScorrimento();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>

@@ -1,6 +1,6 @@
 # Auto – ritrovare la macchina parcheggiata
 
-Versione: **v6** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro e Mappe di Apple su iPhone; v3: messaggio vocale e avvisi per cancellare il parcheggio; v4: avvisi solo a voce (nessuna scritta), riquadro nascosto se non c'è parcheggio, "Cancella parcheggio" in fondo alla pagina; v5: "Cancella parcheggio" alzato di 28 px (+ margine di sicurezza della barra di sistema), tastino tema bianco su fondo scuro e nero su fondo chiaro; v6: spazio in basso 28 px + 48 px per la barra dei tasti di Android (sul Realme la pagina finisce sotto la barra), tastino tema lilla #A99BD0 su fondo scuro. PWA per Android (Realme) e iPhone, per ipovedenti. Ogni telefono salva la propria posizione (non è condivisa).
+Versione: **v7** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro e Mappe di Apple su iPhone; v3: messaggio vocale e avvisi per cancellare il parcheggio; v4: avvisi solo a voce (nessuna scritta), riquadro nascosto se non c'è parcheggio, "Cancella parcheggio" in fondo alla pagina; v5: "Cancella parcheggio" alzato di 28 px (+ margine di sicurezza della barra di sistema), tastino tema bianco su fondo scuro e nero su fondo chiaro; v6: spazio in basso 28 px + 48 px per la barra dei tasti di Android (sul Realme la pagina finisce sotto la barra), tastino tema lilla #A99BD0 su fondo scuro; v7: bloccato lo scorrimento della pagina (funzione `bloccaScorrimento`: se la pagina supera lo schermo di non più di 90 px, cioè solo per lo spazio della barra, non scorre). PWA per Android (Realme) e iPhone, per ipovedenti. Ogni telefono salva la propria posizione (non è condivisa).
 
 ## Cosa fa
 - **La macchina è qui**: legge il GPS per massimo 15 secondi (si ferma prima se la precisione arriva a 12 m), salva la posizione (localStorage, chiave `auto_posizione`) e dice a voce via, numero civico e precisione. Se il GPS non risponde (es. parcheggio coperto) dice "GPS non disponibile. Lascia un messaggio" e avvia la registrazione.
@@ -21,7 +21,7 @@ Versione: **v6** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro e Mappe
 - Una sola posizione salvata: un nuovo salvataggio sostituisce il precedente.
 - Colori tema scuro: sfondo nero, tasti viola scuro #3A2F5B, testo #D6CEE6.
 - Colori tema chiaro: sfondo bianco, tasti viola chiaro #CFC4EA, testo #1E1830.
-- Versione visibile in alto a destra (`v6`): aggiornarla in index.html insieme a `CACHE` in sw.js.
+- Versione visibile in alto a destra (`v7`): aggiornarla in index.html insieme a `CACHE` in sw.js.
 
 ## Icona
 Standard comune (vedi C:\Appoggio-Claude\ICONE\ICONE-DELLE-MIE-APP.md): scritta **AUTO**, sfondo #3A2F5B, fascia #C4B8E0, scritta #251C40, disegno (macchina con segnaposto, linee 18 px) #E4DCF2. Sorgente: `C:\Appoggio-Claude\ICONE\auto_disegno.svg` (+ `auto-512.png`), generata con lo script del file ICONE-DELLE-MIE-APP.md. Maskable al 90%.
