@@ -48,7 +48,7 @@ body.chiede #principale{display:none}
 </style>
 </head>
 <body>
-<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<span id="versione" aria-hidden="true">v11</span><button id="bTema" type="button" aria-label="Cambia tema"></button></h1>
+<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<span id="versione" aria-hidden="true">v12</span><button id="bTema" type="button" aria-label="Cambia tema"></button></h1>
 
 <div id="domanda" role="alertdialog" aria-labelledby="testoDomanda">
   <p id="testoDomanda"></p>
@@ -69,8 +69,6 @@ body.chiede #principale{display:none}
 const $ = id => document.getElementById(id);
 const CHIAVE = 'auto_posizione';      // posizione GPS
 const CHIAVE_MSG = 'auto_messaggio';  // messaggio vocale {audio (dataURL), t}
-const CHIAVE_CHIEDI = 'auto_chiedi';  // "1" = dopo "Dov'è la macchina" chiedere se cancellare
-const ORE_VECCHIO = 12;
 
 /* ---------- voce ---------- */
 let voceIt = null;
@@ -96,7 +94,8 @@ function bip(){
 /* ---------- dati salvati ---------- */
 function leggi(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function scrivi(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
-function cancellaTutto(){ localStorage.removeItem(CHIAVE); localStorage.removeItem(CHIAVE_MSG); localStorage.removeItem(CHIAVE_CHIEDI); mostra(); }
+function cancellaTutto(){ localStorage.removeItem(CHIAVE); localStorage.removeItem(CHIAVE_MSG); mostra(); }
+try { localStorage.removeItem('auto_chiedi'); } catch(e){} // vecchia chiave (fino alla v11)
 
 const GIORNI = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
 function quando(t){
@@ -117,10 +116,6 @@ function mostra(){
   h += '<br><b>Messaggio:</b> ' + (m ? 'registrato ' + quando(m.t) : 'nessuno');
   $('info').innerHTML = h;
   if (typeof bloccaScorrimento === 'function') setTimeout(bloccaScorrimento, 0);
-}
-function piuRecente(){
-  const p = leggi(CHIAVE), m = leggi(CHIAVE_MSG);
-  return Math.max(p ? p.t : 0, m ? m.t : 0);
 }
 
 /* ---------- domanda Sì / No ---------- */
@@ -153,7 +148,7 @@ async function cercaVia(lat, lon){
 
 /* ---------- "La macchina è qui" ---------- */
 function salva(){
-  if (!('geolocation' in navigator)){ parla('Questo telefono non dà la posizione. Lascia un messaggio.', () => registra()); return; }
+  if (!('geolocation' in navigator)){ parla('Questo telefono non dà la posizione. Lascia un messaggio.', () => registra(true)); return; }
   $('bQui').disabled = true;
   parla('Cerco la posizione, tieni fermo il telefono.');
   let migliore = null, finito = false, id;
@@ -161,14 +156,16 @@ function salva(){
     if (finito) return; finito = true;
     navigator.geolocation.clearWatch(id);
     $('bQui').disabled = false;
-    if (!migliore){ parla('GPS non disponibile. Lascia un messaggio.', () => registra()); return; }
+    if (!migliore){ parla('GPS non disponibile. Lascia un messaggio.', () => registra(true)); return; }
     const c = migliore.coords;
     const p = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: Date.now(), via: null };
+    // nuovo parcheggio: sostituisce il vecchio (posizione e messaggio)
+    localStorage.removeItem(CHIAVE_MSG);
     scrivi(CHIAVE, p); mostra();
     const v = await cercaVia(p.lat, p.lon);
     if (v){ p.via = v; scrivi(CHIAVE, p); mostra(); }
     parla('Posizione salvata. ' + (v ? 'Sei vicino a ' + v + '. ' : '') + 'Precisione circa ' + Math.round(p.acc) + ' metri.', () =>
-      chiedi('Vuoi aggiungere un messaggio?', () => registra(), () => parla('Va bene.')));
+      chiedi('Vuoi aggiungere un messaggio?', () => registra(false), () => parla('Va bene.')));
   };
   id = navigator.geolocation.watchPosition(pos => {
     if (!migliore || pos.coords.accuracy < migliore.coords.accuracy) migliore = pos;
@@ -181,9 +178,11 @@ function salva(){
 }
 
 /* ---------- "Lascia un messaggio" (funziona anche senza GPS e senza internet) ---------- */
-let registratore = null, flusso = null, pezzi = [], limite = null;
-async function registra(){
+let registratore = null, flusso = null, pezzi = [], limite = null, nuovoParcheggio = true;
+// nuovo = true: nuovo parcheggio (cancella la vecchia posizione); false: messaggio aggiunto alla posizione appena salvata
+async function registra(nuovo){
   if (registratore){ fermaRegistrazione(); return; }
+  nuovoParcheggio = nuovo !== false;
   if (!navigator.mediaDevices || !window.MediaRecorder){ parla('Questo telefono non può registrare.'); return; }
   try { flusso = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch(e){ parla('Il permesso per il microfono è negato. Attivalo nelle impostazioni del telefono.'); return; }
@@ -214,7 +213,7 @@ function salvaMessaggio(){
   const blob = new Blob(pezzi, { type: tipo || 'audio/webm' });
   const r = new FileReader();
   r.onload = () => {
-    if (scrivi(CHIAVE_MSG, { audio: r.result, t: Date.now() })){ mostra(); bip(); parla('Messaggio salvato.'); }
+    if (scrivi(CHIAVE_MSG, { audio: r.result, t: Date.now() })){ if (nuovoParcheggio) localStorage.removeItem(CHIAVE); mostra(); bip(); parla('Messaggio salvato.'); }
     else parla('Messaggio troppo lungo, non salvato.');
   };
   r.readAsDataURL(blob);
@@ -254,29 +253,7 @@ function apriMappa(p){
 function vai(){
   const p = leggi(CHIAVE), m = leggi(CHIAVE_MSG);
   if (!p && !m){ parla('Nessun parcheggio salvato.'); return; }
-  localStorage.setItem(CHIAVE_CHIEDI, '1'); // al ritorno nell'app chiederà se cancellare
   ascoltaMessaggio(() => { if (p) apriMappa(p); });
-}
-
-/* ---------- avvisi per cancellare ---------- */
-// al ritorno dalla mappa
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && localStorage.getItem(CHIAVE_CHIEDI) === '1' && leggi(CHIAVE)){
-    localStorage.removeItem(CHIAVE_CHIEDI);
-    setTimeout(() => chiediCancellazione('Hai ritrovato la macchina? Cancello il parcheggio?'), 600);
-  }
-});
-// all'apertura dell'app
-function controlloAvvio(){
-  if (!leggi(CHIAVE) && !leggi(CHIAVE_MSG)){ localStorage.removeItem(CHIAVE_CHIEDI); return; }
-  if (localStorage.getItem(CHIAVE_CHIEDI) === '1'){
-    localStorage.removeItem(CHIAVE_CHIEDI);
-    chiediCancellazione('Hai ritrovato la macchina? Cancello il parcheggio?');
-    return;
-  }
-  const t = piuRecente();
-  if (Date.now() - t > ORE_VECCHIO * 3600e3)
-    chiediCancellazione('C\'è un parcheggio salvato ' + quando(t) + '. Lo cancello?');
 }
 
 $('bCancella').onclick = () => {
@@ -327,10 +304,9 @@ document.addEventListener('touchend', e => {
   inizioY = null;
   if (dy > 120 && !registratore) location.reload();
 }, { passive: true });
-$('bMessaggio').onclick = registra;
+$('bMessaggio').onclick = () => registra(true);
 $('bDove').onclick = vai;
 mostra();
-controlloAvvio();
 bloccaScorrimento();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
