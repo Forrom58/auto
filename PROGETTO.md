@@ -1,6 +1,6 @@
 # Auto – ritrovare la macchina parcheggiata
 
-Versione: **v3** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro e Mappe di Apple su iPhone; v3: messaggio vocale e avvisi per cancellare il parcheggio. PWA per Android (Realme) e iPhone, per ipovedenti. Ogni telefono salva la propria posizione (non è condivisa).
+Versione: **v4** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro e Mappe di Apple su iPhone; v3: messaggio vocale e avvisi per cancellare il parcheggio; v4: avvisi solo a voce (nessuna scritta), riquadro nascosto se non c'è parcheggio, "Cancella parcheggio" in fondo alla pagina. PWA per Android (Realme) e iPhone, per ipovedenti. Ogni telefono salva la propria posizione (non è condivisa).
 
 ## Cosa fa
 - **La macchina è qui**: legge il GPS per massimo 15 secondi (si ferma prima se la precisione arriva a 12 m), salva la posizione (localStorage, chiave `auto_posizione`) e dice a voce via, numero civico e precisione. Se il GPS non risponde (es. parcheggio coperto) dice "GPS non disponibile. Lascia un messaggio" e avvia la registrazione.
@@ -11,8 +11,8 @@ Versione: **v3** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro e Mappe
 - **Parcheggio** = posizione + messaggio insieme, finché non si cancella. Niente cancellazione automatica, sempre con domanda Sì/No:
   - al ritorno nell'app dopo la mappa: "Hai ritrovato la macchina? Cancello il parcheggio?" (chiave `auto_chiedi`; nel caso solo messaggio la domanda arriva alla successiva apertura);
   - all'apertura, se il parcheggio ha più di 12 ore: "C'è un parcheggio salvato ieri alle… Lo cancello?";
-  - tasto piccolo **Cancella parcheggio** in fondo (con conferma).
-- Riquadro sotto i tasti: posizione (via, ora, precisione) e messaggio (sì/no, ora).
+  - tasto piccolo **Cancella parcheggio** in fondo alla pagina (con conferma).
+- Riquadro sotto i tasti: posizione (via, ora, precisione) e messaggio (sì/no, ora); nascosto se non c'è nessun parcheggio. Gli avvisi (salvato, cancellato, ecc.) sono solo a voce, senza scritte.
 - **Tema chiaro / scuro**: all'avvio segue il tema del telefono; il tastino tondo in alto (sole = passa al chiaro, luna = passa allo scuro) cambia tema e lo ricorda su quel telefono (chiave `auto_tema`). Il cambio tema è silenzioso.
 
 ## Dettagli
@@ -21,7 +21,7 @@ Versione: **v3** (06/12/2026). v1: prima versione; v2: tema chiaro/scuro e Mappe
 - Una sola posizione salvata: un nuovo salvataggio sostituisce il precedente.
 - Colori tema scuro: sfondo nero, tasti viola scuro #3A2F5B, testo #D6CEE6.
 - Colori tema chiaro: sfondo bianco, tasti viola chiaro #CFC4EA, testo #1E1830.
-- Versione visibile in alto a destra (`v3`): aggiornarla in index.html insieme a `CACHE` in sw.js.
+- Versione visibile in alto a destra (`v4`): aggiornarla in index.html insieme a `CACHE` in sw.js.
 
 ## Icona
 Standard comune (vedi C:\Appoggio-Claude\ICONE\ICONE-DELLE-MIE-APP.md): scritta **AUTO**, sfondo #3A2F5B, fascia #C4B8E0, scritta #251C40, disegno (macchina con segnaposto, linee 18 px) #E4DCF2. Sorgente: `C:\Appoggio-Claude\ICONE\auto_disegno.svg` (+ `auto-512.png`), generata con lo script del file ICONE-DELLE-MIE-APP.md. Maskable al 90%.
