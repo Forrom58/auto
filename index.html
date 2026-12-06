@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="it" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Auto</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+html,body{background:#000;color:var(--testo);margin:0}
+:root{--testo:#D6CEE6;--accento:#A99BD0;--bordo:#3A2F5B;--primario:#3A2F5B;--scuro:#15121F}
+body{font-family:system-ui,Roboto,Arial,sans-serif;font-size:17px;line-height:1.3;padding:8px 12px}
+h1{font-size:22px;color:var(--accento);margin:4px 0 14px}
+h1.titolo{display:flex;align-items:baseline;gap:10px}
+.logo{width:34px;height:30px;flex:none;align-self:baseline;position:relative;top:2px}
+#versione{margin-left:auto;font-size:12px;font-weight:400;color:#7E7596}
+button{display:block;width:100%;min-height:96px;margin:0 0 14px;padding:10px 12px;background:var(--primario);color:var(--testo);border:1px solid #5A4C86;border-radius:14px;font:inherit;font-size:22px;font-weight:700;text-align:center}
+button:active{background:#2C2346}
+button:disabled{opacity:.5}
+button:focus-visible{outline:3px solid var(--testo);outline-offset:2px}
+#info{background:var(--scuro);border:1px solid var(--bordo);border-radius:12px;padding:12px;min-height:60px;color:var(--testo)}
+#info b{color:var(--accento);font-weight:600}
+#stato{margin-top:10px;color:#9A91B2;font-size:15px;min-height:20px}
+</style>
+</head>
+<body>
+<h1 class="titolo"><svg class="logo" viewBox="80 40 352 326" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M118 322 H96 V270 Q96 248 118 244 L172 236 L210 178 Q222 162 240 162 H320 Q338 162 348 178 L384 236 L400 240 Q418 244 418 264 V322 H396"/><path d="M200 322 H314"/><circle cx="158" cy="322" r="36"/><circle cx="356" cy="322" r="36"/><path d="M256 134 C238 112 228 96 228 78 A28 28 0 0 1 284 78 C284 96 274 112 256 134 Z"/></svg>Auto<span id="versione" aria-hidden="true">v1</span></h1>
+
+<button id="bQui">La macchina è qui</button>
+<button id="bDove">Dov'è la macchina</button>
+
+<div id="info" aria-live="polite">Nessuna posizione salvata.</div>
+<div id="stato" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CHIAVE = 'auto_posizione';
+
+/* ---------- voce ---------- */
+let voceIt = null;
+function scegliVoce(){ const v = speechSynthesis.getVoices(); voceIt = v.find(x => (x.lang||'').toLowerCase().startsWith('it')) || null; }
+if ('speechSynthesis' in window){ scegliVoce(); speechSynthesis.onvoiceschanged = scegliVoce; }
+function parla(t, poi){
+  $('stato').textContent = t;
+  if (!('speechSynthesis' in window)){ if (poi) poi(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = 'it-IT'; if (voceIt) u.voice = voceIt; u.rate = 0.95;
+  if (poi){ let fatto = false; const f = () => { if (!fatto){ fatto = true; poi(); } }; u.onend = f; u.onerror = f; setTimeout(f, 6000); }
+  speechSynthesis.speak(u);
+}
+
+/* ---------- dati salvati ---------- */
+function leggi(){ try { return JSON.parse(localStorage.getItem(CHIAVE)); } catch(e){ return null; } }
+function scrivi(p){ localStorage.setItem(CHIAVE, JSON.stringify(p)); }
+
+const GIORNI = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+function quando(t){
+  const d = new Date(t), oggi = new Date();
+  const ora = d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+  if (d.toDateString() === oggi.toDateString()) return 'oggi alle ' + ora;
+  return GIORNI[d.getDay()] + ' ' + d.getDate() + ' alle ' + ora;
+}
+function testoVia(p){ return p.via ? p.via : 'via non conosciuta'; }
+function mostra(){
+  const p = leggi();
+  if (!p){ $('info').textContent = 'Nessuna posizione salvata.'; return; }
+  $('info').innerHTML = '<b>Macchina:</b> ' + testoVia(p) + '<br>Salvata ' + quando(p.t) + '<br>Precisione circa ' + Math.round(p.acc) + ' metri';
+}
+
+/* ---------- nome della via (OpenStreetMap) ---------- */
+async function cercaVia(lat, lon){
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=it&lat=' + lat + '&lon=' + lon);
+    if (!r.ok) return null;
+    const j = await r.json(), a = j.address || {};
+    const strada = a.road || a.pedestrian || a.square || a.footway || a.neighbourhood;
+    if (!strada) return null;
+    return a.house_number ? strada + ' ' + a.house_number : strada;
+  } catch(e){ return null; }
+}
+
+/* ---------- "La macchina è qui" ---------- */
+function salva(){
+  if (!('geolocation' in navigator)){ parla('Questo telefono non dà la posizione.'); return; }
+  $('bQui').disabled = true;
+  parla('Cerco la posizione, tieni fermo il telefono.');
+  let migliore = null, finito = false, id;
+  const fine = async () => {
+    if (finito) return; finito = true;
+    navigator.geolocation.clearWatch(id);
+    $('bQui').disabled = false;
+    if (!migliore){ parla('Non trovo il segnale GPS. Riprova all\'aperto.'); return; }
+    const c = migliore.coords;
+    const p = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: Date.now(), via: null };
+    scrivi(p); mostra();
+    const v = await cercaVia(p.lat, p.lon);
+    if (v){ p.via = v; scrivi(p); mostra(); }
+    parla('Posizione salvata. ' + (v ? 'Sei vicino a ' + v + '. ' : '') + 'Precisione circa ' + Math.round(p.acc) + ' metri.');
+  };
+  id = navigator.geolocation.watchPosition(pos => {
+    if (!migliore || pos.coords.accuracy < migliore.coords.accuracy) migliore = pos;
+    if (pos.coords.accuracy <= 12) fine();
+  }, err => {
+    if (err.code === 1){ finito = true; navigator.geolocation.clearWatch(id); $('bQui').disabled = false;
+      parla('Il permesso per la posizione è negato. Attivalo nelle impostazioni del telefono.'); }
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  setTimeout(fine, 15000);
+}
+
+/* ---------- "Dov'è la macchina" ---------- */
+function vai(){
+  const p = leggi();
+  if (!p){ parla('Nessuna posizione salvata.'); return; }
+  parla('La macchina è in ' + testoVia(p) + '. Apro Google Maps.', () => {
+    const dest = p.lat + ',' + p.lon;
+    // navigazione a piedi con voce, direttamente nell'app Google Maps
+    location.href = 'google.navigation:q=' + dest + '&mode=w';
+    // se l'app non si apre, uso l'indirizzo web di Google Maps
+    setTimeout(() => {
+      if (document.visibilityState === 'visible')
+        location.href = 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=walking&dir_action=navigate';
+    }, 1500);
+  });
+}
+
+$('bQui').onclick = salva;
+$('bDove').onclick = vai;
+mostra();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
